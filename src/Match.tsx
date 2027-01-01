@@ -11,7 +11,7 @@ import {
   Trophy,
   ArrowLeftRight,
 } from 'lucide-react'
-import { fit, tally, type Match, type Goal, type Pair } from './model'
+import { fit, tally, simulateGoals, type Match, type Goal, type Pair } from './model'
 import { full, short, clubs, teamFor } from './teams'
 import { Analytics } from './Analytics'
 import { Dialog } from './shared'
@@ -53,7 +53,13 @@ function Crest({ team }: { team: string }) {
   )
 }
 
-function NewMatch({ start, teams }: { start: (s: Simulation) => void; teams: string[] }) {
+function NewMatch({
+  start,
+  teams,
+}: {
+  start: (s: Simulation, automatic?: boolean) => void
+  teams: string[]
+}) {
   const [pair, update] = useState(teams)
   return (
     <form
@@ -62,10 +68,7 @@ function NewMatch({ start, teams }: { start: (s: Simulation) => void; teams: str
         start({ teams: pair, minute: 0, goals: [] })
       }}
     >
-      <p>
-        Choose two Premier League clubs to start at kickoff. Add goals with the score controls as you
-        play.
-      </p>
+      <p>Choose two Premier League clubs. Start with manual controls or generate a simulated match.</p>
       <div className="new-pair">
         {pair.map((team, i) => (
           <label key={i}>
@@ -94,8 +97,18 @@ function NewMatch({ start, teams }: { start: (s: Simulation) => void; teams: str
       </div>
       <button className="primary wide">
         <Play size={16} />
-        Start simulation
+        Start manual match
       </button>
+      <button
+        type="button"
+        className="secondary wide"
+        onClick={() => start({ teams: pair, minute: 0, goals: [] }, true)}
+      >
+        <FlaskConical size={16} /> Generate simulated match
+      </button>
+      <p>
+        Simulated results are fictional, randomly generated estimates and do not predict actual outcomes.
+      </p>
     </form>
   )
 }
@@ -148,10 +161,13 @@ export function MatchCenter({
   useEffect(() => {
     if (minute === 90) play(false)
   }, [minute])
-  function start(s: Simulation) {
-    play(false)
+  function start(s: Simulation, automatic = false) {
+    play(automatic)
     select(undefined)
-    setSim(s)
+    if (automatic) {
+      setSim({ ...s, minute: 0, goals: simulateGoals(model.rates(s.teams[0], s.teams[1])) })
+      setSpeed(4)
+    } else setSim(s)
     setModal(undefined)
   }
   function change(side: 0 | 1, add: boolean) {
@@ -283,9 +299,11 @@ export function MatchCenter({
             <div className="timeline">
               <div className="rail">
                 <div style={{ width: minute / 0.9 + '%' }} />
-                {goals.map((g, i) => (
-                  <i key={i} className={'c' + g.side * 2} style={{ left: g.at / 0.9 + '%' }} />
-                ))}
+                {goals
+                  .filter((g) => g.at <= minute)
+                  .map((g, i) => (
+                    <i key={i} className={'c' + g.side * 2} style={{ left: g.at / 0.9 + '%' }} />
+                  ))}
               </div>
               <input
                 type="range"
@@ -323,7 +341,15 @@ export function MatchCenter({
         )}
       </section>
       {!game && (
-        <p className="simulation-help">Use + and − to add or remove goals. Play advances the clock.</p>
+        <div className="simulation-help">
+          <button className="secondary" onClick={() => start({ teams, minute: 0, goals: [] }, true)}>
+            <FlaskConical size={16} /> Generate simulated match
+          </button>
+          <p>
+            Use + and − to edit the score. Generated results are fictional, randomly generated estimates
+            and do not predict actual outcomes.
+          </p>
+        </div>
       )}
       <Analytics {...{ teams, rates, goals, minute, score, tracked }} />
       <div className="source">

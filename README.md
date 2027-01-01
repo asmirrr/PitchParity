@@ -15,7 +15,7 @@ Run `npm test` for model and feed checks, and `npm run build` to type-check and 
 
 ## Match center
 
-The opening Arsenal–Manchester City scenario is fictional. Open **Fixtures** to follow a Premier League match. The app polls the ESPN scoreboard every minute while visible. It can also show scheduled or completed fixtures. Updates may lag or be unavailable. In a simulation, choose clubs, set the minute and use **+** and **−** to record goals. Playback advances the clock and replays recorded goals. One second at 1× equals one match minute. Dotted lines show how the forecast changes if the score stays fixed.
+The opening Arsenal–Manchester City scenario is fictional. Open **Fixtures** to follow a Premier League match. The app polls the ESPN scoreboard every minute while visible. It can also show scheduled or completed fixtures. Updates may lag or be unavailable. In a simulation, choose clubs, set the minute and use **+** and **−** to record goals. **Generate simulated match** samples goals for both teams from the model's Poisson rates, then plays them through the match from kickoff. Generating again replaces the scenario. The generated result is fictional and random. Playback advances the clock and replays recorded goals. One second at 1× equals one match minute. Dotted lines show how the forecast changes if the score stays fixed.
 
 ## Model
 

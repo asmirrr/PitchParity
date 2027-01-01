@@ -110,8 +110,9 @@ function App() {
           <p>
             Open Fixtures for the ESPN Premier League scoreboard. Select a match to follow it with
             minute-by-minute polling. Scores may lag. In a simulation, choose teams, drag the clock and
-            add goals. Rewinding keeps later goals on the timeline. At 1×, a second advances one match
-            minute.
+            add goals, or generate a random match from kickoff. Generated results are fictional
+            estimates, not actual results. Rewinding keeps later goals. At 1×, a second advances one
+            match minute.
           </p>
           <h3>How predictions work</h3>
           <p>

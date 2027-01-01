@@ -133,6 +133,22 @@ export function tally(goals: Goal[], minute: number) {
   return score
 }
 
+// Sample independent Poisson goal counts per minute, consistent with forecast().
+export function simulateGoals(rates: Pair, random: () => number = Math.random): Goal[] {
+  const goals: Goal[] = []
+  for (let minute = 1; minute <= 90; minute++) {
+    for (const side of [0, 1] as const) {
+      const limit = Math.exp(-Math.max(0, rates[side]) / 90)
+      let product = 1
+      do {
+        product *= random()
+        if (product > limit) goals.push({ at: minute, side })
+      } while (product > limit)
+    }
+  }
+  return goals
+}
+
 export function measure(p: Triple, target: number) {
   const pick = p.indexOf(Math.max(...p))
   return {

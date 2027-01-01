@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { backtest, fit, forecast, tally, measure } from '../src/model.ts'
+import { backtest, fit, forecast, tally, measure, simulateGoals } from '../src/model.ts'
 import games from '../src/results.json' with { type: 'json' }
 import { fixtures } from '../api/fixtures.js'
 import { clubs } from '../src/teams.ts'
@@ -31,6 +31,23 @@ test('timeline excludes future goals', () => {
   ]
   assert.deepEqual(tally(goals, 44), [1, 0])
   assert.deepEqual(tally(goals, 45), [1, 1])
+})
+test('automatic simulations sample goal counts at the model rates', () => {
+  let seed = 123456
+  const random = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0
+    return seed / 2 ** 32
+  }
+  assert.deepEqual(simulateGoals([0, 0], random), [])
+  const totals = [0, 0]
+  for (let i = 0; i < 10000; i++) {
+    for (const goal of simulateGoals([1.5, 0.8], random)) {
+      assert.ok(goal.at >= 1 && goal.at <= 90)
+      totals[goal.side]++
+    }
+  }
+  assert.ok(Math.abs(totals[0] / 10000 - 1.5) < 0.06)
+  assert.ok(Math.abs(totals[1] / 10000 - 0.8) < 0.06)
 })
 test('Poisson fit learns team strength, shrinks unfamiliar clubs and respects dates', () => {
   const history = Array.from({ length: 30 }, (_, i) => ({
