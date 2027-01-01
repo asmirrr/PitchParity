@@ -36,6 +36,10 @@ Choose season, forecast time, window and club. Changes recalculate the report au
 
 Accuracy counts the most probable outcome. Brier score sums squared errors over three outcomes per match. Log loss uses natural logs. For both losses lower is better. Calibration groups all three forecasts per match into ten probability bands. CSV export includes all filtered matches, predictions, baseline probabilities and individual model losses.
 
+### Candidate comparison
+
+Run `node scripts/compare-candidates.mjs` to reproduce a kickoff comparison of 36 combinations of recent-form weighting, goal-rate scaling and draw probability adjustments. Each forecast uses only results from earlier dates. Across the 2023/24 through 2025/26 full seasons, no candidate exceeded the current model's combined accuracy. Several tied it with worse log loss. A 25% recent-form blend achieved 47.6% accuracy in 2025/26 versus 48.2% for the current model. The 2026/27 snapshot is partial and the seasons have been inspected in prior model selection, so these results are exploratory rather than an independent holdout. The deployed model remains unchanged.
+
 ## Data
 
 - Historical scores come from Football-Data.co.uk, English Premier League E0 files. Only teams, dates and halftime and final scores are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. Run `npm run refresh` to rebuild the snapshot.
