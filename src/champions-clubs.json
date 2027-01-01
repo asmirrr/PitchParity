@@ -1,0 +1,447 @@
+{
+  "clubs": {
+    "ucl:83": [
+      83,
+      "BAR",
+      "Barcelona"
+    ],
+    "ucl:160": [
+      160,
+      "PSG",
+      "Paris Saint-Germain"
+    ],
+    "ucl:11420": [
+      11420,
+      "RBL",
+      "RB Leipzig"
+    ],
+    "ucl:364": [
+      364,
+      "LIV",
+      "Liverpool"
+    ],
+    "ucl:437": [
+      437,
+      "FCP",
+      "FC Porto"
+    ],
+    "ucl:111": [
+      111,
+      "JUV",
+      "Juventus"
+    ],
+    "ucl:243": [
+      243,
+      "SEV",
+      "Sevilla"
+    ],
+    "ucl:124": [
+      124,
+      "DOR",
+      "Borussia Dortmund"
+    ],
+    "ucl:1068": [
+      1068,
+      "ATM",
+      "Atlético Madrid"
+    ],
+    "ucl:363": [
+      363,
+      "CHE",
+      "Chelsea"
+    ],
+    "ucl:112": [
+      112,
+      "LAZ",
+      "Lazio"
+    ],
+    "ucl:132": [
+      132,
+      "MUN",
+      "Bayern Munich"
+    ],
+    "ucl:105": [
+      105,
+      "ATA",
+      "Atalanta"
+    ],
+    "ucl:86": [
+      86,
+      "RMA",
+      "Real Madrid"
+    ],
+    "ucl:268": [
+      268,
+      "BMG",
+      "Borussia Mönchengladbach"
+    ],
+    "ucl:382": [
+      382,
+      "MNC",
+      "Manchester City"
+    ],
+    "ucl:2790": [
+      2790,
+      "SLZ",
+      "RB Salzburg"
+    ],
+    "ucl:2722": [
+      2722,
+      "YB",
+      "Young Boys"
+    ],
+    "ucl:360": [
+      360,
+      "MAN",
+      "Manchester United"
+    ],
+    "ucl:2533": [
+      2533,
+      "ZEN",
+      "Zenit St Petersburg"
+    ],
+    "ucl:440": [
+      440,
+      "KYIV",
+      "Dynamo Kyiv"
+    ],
+    "ucl:1929": [
+      1929,
+      "SLB",
+      "Benfica"
+    ],
+    "ucl:166": [
+      166,
+      "LILL",
+      "Lille"
+    ],
+    "ucl:138": [
+      138,
+      "WOB",
+      "VfL Wolfsburg"
+    ],
+    "ucl:2720": [
+      2720,
+      "MAL",
+      "Malmö FF"
+    ],
+    "ucl:102": [
+      102,
+      "VIL",
+      "Villarreal"
+    ],
+    "ucl:1895": [
+      1895,
+      "BES",
+      "Besiktas"
+    ],
+    "ucl:614": [
+      614,
+      "SHE",
+      "Sheriff Tiraspol"
+    ],
+    "ucl:493": [
+      493,
+      "SHK",
+      "Shakhtar Donetsk"
+    ],
+    "ucl:570": [
+      570,
+      "BRU",
+      "Club Brugge"
+    ],
+    "ucl:110": [
+      110,
+      "INT",
+      "Internazionale"
+    ],
+    "ucl:103": [
+      103,
+      "MIL",
+      "AC Milan"
+    ],
+    "ucl:2250": [
+      2250,
+      "SCP",
+      "Sporting CP"
+    ],
+    "ucl:139": [
+      139,
+      "AJA",
+      "Ajax Amsterdam"
+    ],
+    "ucl:909": [
+      909,
+      "KBH",
+      "F.C. København"
+    ],
+    "ucl:597": [
+      597,
+      "DZG",
+      "Dinamo Zagreb"
+    ],
+    "ucl:611": [
+      611,
+      "HAI",
+      "Maccabi Haifa"
+    ],
+    "ucl:256": [
+      256,
+      "CEL",
+      "Celtic"
+    ],
+    "ucl:257": [
+      257,
+      "RAN",
+      "Rangers"
+    ],
+    "ucl:125": [
+      125,
+      "SGE",
+      "Eintracht Frankfurt"
+    ],
+    "ucl:11706": [
+      11706,
+      "PLZ",
+      "Viktoria Plzen"
+    ],
+    "ucl:131": [
+      131,
+      "B04",
+      "Bayer Leverkusen"
+    ],
+    "ucl:114": [
+      114,
+      "NAP",
+      "Napoli"
+    ],
+    "ucl:367": [
+      367,
+      "TOT",
+      "Tottenham Hotspur"
+    ],
+    "ucl:176": [
+      176,
+      "OLM",
+      "Marseille"
+    ],
+    "ucl:361": [
+      361,
+      "NEW",
+      "Newcastle United"
+    ],
+    "ucl:17544": [
+      17544,
+      "ANT",
+      "Antwerp"
+    ],
+    "ucl:142": [
+      142,
+      "FEY",
+      "Feyenoord Rotterdam"
+    ],
+    "ucl:2290": [
+      2290,
+      "RSB",
+      "Red Star Belgrade"
+    ],
+    "ucl:432": [
+      432,
+      "GAL",
+      "Galatasaray"
+    ],
+    "ucl:598": [
+      598,
+      "FCU",
+      "1. FC Union Berlin"
+    ],
+    "ucl:359": [
+      359,
+      "ARS",
+      "Arsenal"
+    ],
+    "ucl:148": [
+      148,
+      "PSV",
+      "PSV Eindhoven"
+    ],
+    "ucl:2994": [
+      2994,
+      "SCB",
+      "Braga"
+    ],
+    "ucl:89": [
+      89,
+      "RSO",
+      "Real Sociedad"
+    ],
+    "ucl:175": [
+      175,
+      "RCL",
+      "Lens"
+    ],
+    "ucl:362": [
+      362,
+      "AVL",
+      "Aston Villa"
+    ],
+    "ucl:134": [
+      134,
+      "VFB",
+      "VfB Stuttgart"
+    ],
+    "ucl:107": [
+      107,
+      "BOL",
+      "Bologna"
+    ],
+    "ucl:433": [
+      433,
+      "SPP",
+      "Sparta Prague"
+    ],
+    "ucl:521": [
+      521,
+      "SLB",
+      "Slovan Bratislava"
+    ],
+    "ucl:9812": [
+      9812,
+      "GIR",
+      "Girona"
+    ],
+    "ucl:174": [
+      174,
+      "MON",
+      "AS Monaco"
+    ],
+    "ucl:6997": [
+      6997,
+      "BRE",
+      "Brest"
+    ],
+    "ucl:3746": [
+      3746,
+      "STG",
+      "SK Sturm Graz"
+    ],
+    "ucl:93": [
+      93,
+      "ATH",
+      "Athletic Club"
+    ],
+    "ucl:5807": [
+      5807,
+      "USG",
+      "Union St.-Gilloise"
+    ],
+    "ucl:10414": [
+      10414,
+      "QAR",
+      "FK Qarabag"
+    ],
+    "ucl:435": [
+      435,
+      "OLY",
+      "Olympiacos"
+    ],
+    "ucl:22281": [
+      22281,
+      "PAF",
+      "Pafos"
+    ],
+    "ucl:494": [
+      494,
+      "SLP",
+      "Slavia Prague"
+    ],
+    "ucl:2980": [
+      2980,
+      "BODO",
+      "Bodo/Glimt"
+    ],
+    "ucl:2528": [
+      2528,
+      "KAI",
+      "Kairat Almaty"
+    ],
+    "ucl:887": [
+      887,
+      "AEK",
+      "AEK Athens"
+    ],
+    "ucl:4411": [
+      4411,
+      "LAS",
+      "LASK Linz"
+    ],
+    "ucl:244": [
+      244,
+      "BET",
+      "Real Betis"
+    ],
+    "ucl:510": [
+      510,
+      "VFK",
+      "Viking FK"
+    ],
+    "ucl:436": [
+      436,
+      "FEN",
+      "Fenerbahce"
+    ],
+    "ucl:104": [
+      104,
+      "ROMA",
+      "AS Roma"
+    ],
+    "ucl:2572": [
+      2572,
+      "COMO",
+      "Como"
+    ],
+    "ucl:21922": [
+      21922,
+      "SAB",
+      "Sabah FK"
+    ]
+  },
+  "teams": [
+    "ucl:887",
+    "ucl:104",
+    "ucl:359",
+    "ucl:362",
+    "ucl:1068",
+    "ucl:83",
+    "ucl:132",
+    "ucl:2980",
+    "ucl:124",
+    "ucl:570",
+    "ucl:2572",
+    "ucl:437",
+    "ucl:436",
+    "ucl:142",
+    "ucl:432",
+    "ucl:110",
+    "ucl:4411",
+    "ucl:175",
+    "ucl:166",
+    "ucl:364",
+    "ucl:382",
+    "ucl:360",
+    "ucl:114",
+    "ucl:148",
+    "ucl:160",
+    "ucl:11420",
+    "ucl:244",
+    "ucl:86",
+    "ucl:21922",
+    "ucl:493",
+    "ucl:494",
+    "ucl:521",
+    "ucl:2250",
+    "ucl:134",
+    "ucl:510",
+    "ucl:102"
+  ]
+}

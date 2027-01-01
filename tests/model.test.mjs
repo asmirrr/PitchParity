@@ -6,6 +6,8 @@ import bundesliga from '../src/bundesliga.json' with { type: 'json' }
 import laliga from '../src/laliga.json' with { type: 'json' }
 import seriea from '../src/seriea.json' with { type: 'json' }
 import ligue1 from '../src/ligue1.json' with { type: 'json' }
+import champions from '../src/champions.json' with { type: 'json' }
+import { regulationResults } from '../lib/champions.js'
 import fixtureHandler, { fixtures } from '../api/fixtures.js'
 import { clubs, leagues, teamFor } from '../src/teams.ts'
 
@@ -55,6 +57,7 @@ test('fixtures route selects the requested league and rejects unknown codes', as
     for (const [code, espn] of [
       ['I1', 'ita.1'],
       ['F1', 'fra.1'],
+      ['UCL', 'uefa.champions'],
     ]) {
       await fixtureHandler({ url: '/api/fixtures?league=' + code }, response)
       assert.ok(url.includes('/soccer/' + espn + '/scoreboard'))
@@ -69,6 +72,74 @@ test('fixtures route selects the requested league and rejects unknown codes', as
   } finally {
     globalThis.fetch = original
   }
+})
+test('Champions League clubs and backtest use competition-specific identifiers', () => {
+  assert.equal(leagues.UCL.teams.length, 36)
+  for (const name of leagues.UCL.teams) assert.equal(teamFor(String(clubs[name][0]), 'UCL'), name)
+  assert.ok(
+    champions.every((m, i) => clubs[m.home] && clubs[m.away] && (!i || m.date >= champions[i - 1].date)),
+  )
+  for (const year of [2023, 2024, 2025, 2026]) {
+    const rows = backtest(champions, year, 45, 730)
+    assert.ok(rows.length >= 100)
+    assert.ok(rows.every((m) => m.p.every(Number.isFinite) && m.p.every((p, i) => p === m.baseline[i])))
+  }
+})
+test('Champions League history keeps stoppage-time goals and excludes extra-time results', () => {
+  const goal = (id, value) => ({ scoringPlay: true, team: { id }, clock: { value } })
+  const match = {
+    date: '2025-09-17T19:00Z',
+    status: { type: { name: 'STATUS_FULL_TIME' } },
+    competitions: [
+      {
+        competitors: [
+          { id: '1', homeAway: 'home', score: '1' },
+          { id: '2', homeAway: 'away', score: '1' },
+        ],
+        details: [goal('1', 2700), goal('2', 5400)],
+      },
+    ],
+  }
+  assert.deepEqual(regulationResults([match], 2025), [
+    { year: 2025, date: '2025-09-17', home: 'ucl:1', away: 'ucl:2', h: 1, a: 1, hh: 1, ha: 0 },
+  ])
+  assert.deepEqual(
+    regulationResults([{ ...match, status: { type: { name: 'STATUS_FINAL_AET' } } }], 2025),
+    [],
+  )
+  match.competitions[0].details.pop()
+  assert.deepEqual(regulationResults([match], 2025), [])
+})
+test('Champions League fixtures show the 90-minute score after extra time', () => {
+  const event = {
+    id: '9',
+    date: '2026-05-01',
+    status: {
+      clock: 7200,
+      period: 4,
+      displayClock: '120',
+      type: { name: 'STATUS_FINAL_AET', state: 'post', completed: true },
+    },
+    competitions: [
+      {
+        competitors: [
+          { id: '1', homeAway: 'home', score: '2' },
+          { id: '2', homeAway: 'away', score: '1' },
+        ],
+        details: [
+          { scoringPlay: true, team: { id: '1' }, clock: { value: 2000 } },
+          { scoringPlay: true, team: { id: '2' }, clock: { value: 5400 } },
+          { scoringPlay: true, team: { id: '1' }, clock: { value: 6000 } },
+          { scoringPlay: true, shootout: true, team: { id: '2' }, clock: { value: 7200 } },
+        ],
+      },
+    ],
+  }
+  const [match] = fixtures({ events: [event] }, true)
+  assert.deepEqual([match.h, match.a, match.minute, match.status], [1, 1, 90, '90-minute score'])
+  assert.equal(match.goals.length, 2)
+  event.competitions[0].details.shift()
+  assert.equal(fixtures({ events: [event] }, true).length, 0)
 })
 test('Poisson outcomes normalize, mirror and match a known score probability', () => {
   for (const minute of [0, 1, 45, 87, 89, 90]) {

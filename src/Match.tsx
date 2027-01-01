@@ -148,7 +148,7 @@ export function MatchCenter({
   }, [latest])
   const game = latest ?? selected
   const stale = !!game && (feed.failed || !feed.games.some((g) => g.id === game.id))
-  const teams = game ? [teamFor(game.home)!, teamFor(game.away)!] : sim.teams
+  const teams = game ? [teamFor(game.home, league)!, teamFor(game.away, league)!] : sim.teams
   const minute = game?.minute ?? sim.minute
   const goals = game?.goals ?? sim.goals
   const score: Pair = game ? [game.h, game.a] : tally(goals, minute)
@@ -213,14 +213,14 @@ export function MatchCenter({
       <div className="steppers">
         <button
           disabled={score[side] >= 20}
-          aria-label={'Add goal for ' + name}
+          aria-label={'Add goal for ' + full(name)}
           onClick={() => change(side, true)}
         >
           <Plus />
         </button>
         <button
           disabled={!score[side]}
-          aria-label={'Remove goal for ' + name}
+          aria-label={'Remove goal for ' + full(name)}
           onClick={() => change(side, false)}
         >
           <Minus />
@@ -360,6 +360,11 @@ export function MatchCenter({
           </p>
         </div>
       )}
+      {league === 'UCL' && (
+        <p className="simulation-help">
+          Forecasts cover 90 minutes only. They do not include extra time, penalties or aggregate scores.
+        </p>
+      )}
       <Analytics {...{ teams, rates, goals, minute, score, tracked }} />
       <div className="source">
         Poisson regression · {model.count} training matches · Results through{' '}
@@ -414,8 +419,8 @@ export function MatchCenter({
             </p>
           )}
           {feed.games.map((g) => {
-            const home = teamFor(g.home),
-              away = teamFor(g.away)
+            const home = teamFor(g.home, league),
+              away = teamFor(g.away, league)
             if (!home || !away) return null
             return (
               <button
@@ -438,11 +443,11 @@ export function MatchCenter({
                 </small>
                 <span>
                   <Crest team={home} />
-                  {home}
+                  {full(home)}
                 </span>
                 <b>{g.state === 'pre' ? 'vs' : g.h + ' – ' + g.a}</b>
                 <span>
-                  {away}
+                  {full(away)}
                   <Crest team={away} />
                 </span>
               </button>

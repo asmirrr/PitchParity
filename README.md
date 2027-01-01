@@ -1,6 +1,6 @@
 # PitchParity
 
-Premier League, Bundesliga, La Liga, Serie A and Ligue 1 match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
+Premier League, Bundesliga, La Liga, Serie A, Ligue 1 and Champions League match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
 
 ## Run locally
 
@@ -34,6 +34,8 @@ This assumes constant scoring rates and independent goals. No extra time, lineup
 
 Choose league, season, forecast time, window and club. Changes recalculate the report automatically. Each league has separate training and backtest data. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The comparison uses the previous goals-only model with the same training window and penalty. Model parameters were selected on English data and have not been tuned separately for the new leagues.
 
+Champions League forecasts cover the result after 90 minutes, not qualification, aggregate scores, extra time or penalties. Historical data is reconstructed from ESPN match events. Matches that went to extra time or penalties and matches with incomplete scoring events are excluded from training and backtests. This omission can bias the backtest, especially in knockout rounds. Shots-on-target data is unavailable for this dataset, so both the current and previous models use goals alone and produce the same probabilities. The league's schedule is much sparser than domestic leagues, and clubs without recent competition data use neutral team strength.
+
 Accuracy counts the most probable outcome. Brier score sums squared errors over three outcomes per match. Log loss uses natural logs. For both losses lower is better. Calibration groups all three forecasts per match into ten probability bands. CSV export includes all filtered matches, predictions, baseline probabilities and individual model losses.
 
 ### Candidate comparison
@@ -45,6 +47,7 @@ The comparison above refers to the previous goals-only model. Subsequent experim
 ## Data
 
 - Historical scores and shots on target come from Football-Data.co.uk, E0, D1, SP1, I1 and F1 files. Only teams, dates, scores and shots on target are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. The 2024/25 Bundesliga snapshot excludes one awarded match without a halftime score. Run `npm run refresh` to rebuild all snapshots.
+- Champions League historical regulation scores and halftime scores come from ESPN scoring events, checked against reported scores. `npm run refresh:champions` refreshes the snapshot and ESPN club metadata. Fixtures after 90 minutes show the regulation score when the feed contains enough scoring events to establish it. The 2026/27 list contains 36 competition clubs.
 - The latest season (2026/27) is requested at startup with a six-hour server cache. If unavailable, the snapshot remains usable. The displayed data date reflects the last included result.
 - Live fixtures come from ESPN’s public scoreboard. Club crests are loaded from ESPN and belong to their respective owners. The unofficial feed can change. The club lists reflect the 2026/27 season. To roll forward a season, update the year selection, results fetcher, current clubs and feed IDs.
 - The stadium backdrop was generated for PitchParity. Fonts are bundled through Fontsource.

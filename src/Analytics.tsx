@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Activity, ChartNoAxesColumn, Info } from 'lucide-react'
 import { forecast, tally, type Goal, type Pair } from './model'
-import { pct, short } from './teams'
+import { full, pct, short } from './teams'
 
 export function InfoTip({ text }: { text: string }) {
   return (
@@ -152,7 +152,7 @@ export function Analytics({
             <div key={i} className={'c' + i}>
               <span>
                 <i />
-                {i === 1 ? 'Draw' : teams[i / 2] + ' win'}
+                {i === 1 ? 'Draw' : full(teams[i / 2]) + ' win'}
               </span>
               <b>{pct(v)}</b>
             </div>

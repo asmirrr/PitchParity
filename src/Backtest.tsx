@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { Download, ChevronLeft, ChevronRight, ChartColumn, Table2 } from 'lucide-react'
 import { backtest, type Match, type Prediction } from './model'
 import { InfoTip } from './Analytics'
-import { pct } from './teams'
+import { full, pct, type LeagueCode } from './teams'
 
 function download(rows: Prediction[], minute: number, days: number) {
   const csv = [
@@ -12,8 +12,8 @@ function download(rows: Prediction[], minute: number, days: number) {
         r.date,
         minute,
         days,
-        r.home,
-        r.away,
+        full(r.home),
+        full(r.away),
         r.h,
         r.a,
         r.hh,
@@ -32,7 +32,7 @@ function download(rows: Prediction[], minute: number, days: number) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 
-export function Backtest({ history }: { history: Match[] }) {
+export function Backtest({ history, league }: { history: Match[]; league: LeagueCode }) {
   const [year, setYear] = useState(2025),
     [minute, setMinute] = useState<0 | 45>(0),
     [days, setDays] = useState(730)
@@ -42,7 +42,9 @@ export function Backtest({ history }: { history: Match[] }) {
     () => backtest(history, year, minute, days).reverse(),
     [history, year, minute, days],
   )
-  const teams = [...new Set(all.flatMap((r) => [r.home, r.away]))].sort()
+  const teams = [...new Set(all.flatMap((r) => [r.home, r.away]))].sort((a, b) =>
+    full(a).localeCompare(full(b)),
+  )
   const rows = all.filter((r) => !team || r.home === team || r.away === team)
   const avg = (k: 'hit' | 'brier' | 'loss', m: 'model' | 'reference') =>
     rows.reduce((a, r) => a + r[m][k], 0) / rows.length
@@ -101,14 +103,18 @@ export function Backtest({ history }: { history: Match[] }) {
           <select value={team} onChange={(e) => setTeam(e.target.value)}>
             <option value="">All clubs</option>
             {teams.map((t) => (
-              <option key={t}>{t}</option>
+              <option key={t} value={t}>
+                {full(t)}
+              </option>
             ))}
           </select>
         </label>
       </section>
       <p>
         Testing <b>{rows.length} matches</b> against the previous goals-only model. Both models use only
-        results before each match day.
+        results before each match day.{' '}
+        {league === 'UCL' &&
+          'Champions League history has no shots-on-target data, so both models are identical. Matches decided after extra time or penalties are excluded.'}
       </p>
       <div className="metrics">
         {(['hit', 'brier', 'loss'] as const).map((k, i) => {
@@ -193,8 +199,8 @@ export function Backtest({ history }: { history: Match[] }) {
               {rows.slice(page * 10, page * 10 + 10).map((r) => (
                 <tr key={r.date + r.home}>
                   <td>{r.date}</td>
-                  <td>{r.home}</td>
-                  <td>{r.away}</td>
+                  <td>{full(r.home)}</td>
+                  <td>{full(r.away)}</td>
                   {minute > 0 && (
                     <td>
                       {r.hh}–{r.ha}

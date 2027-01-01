@@ -1,3 +1,5 @@
+import champions from './champions-clubs.json' with { type: 'json' }
+
 export const clubs: Record<string, [number, string, string?]> = {
   Arsenal: [359, 'ARS'],
   'Aston Villa': [362, 'AVL'],
@@ -95,10 +97,12 @@ export const clubs: Record<string, [number, string, string?]> = {
   Strasbourg: [180, 'STR'],
   Toulouse: [179, 'TOU'],
   Troyes: [170, 'TRO'],
+  ...(champions.clubs as unknown as Record<string, [number, string, string]>),
 }
-export type LeagueCode = 'E0' | 'D1' | 'SP1' | 'I1' | 'F1'
+export type LeagueCode = 'E0' | 'D1' | 'SP1' | 'I1' | 'F1' | 'UCL'
 export const leagues: Record<LeagueCode, { name: string; teams: string[]; featured: [string, string] }> =
   {
+    UCL: { name: 'Champions League', featured: ['ucl:86', 'ucl:83'], teams: champions.teams },
     E0: {
       name: 'Premier League',
       featured: ['Arsenal', 'Man City'],
@@ -228,5 +232,10 @@ export const leagues: Record<LeagueCode, { name: string; teams: string[]; featur
   }
 export const full = (team: string) => clubs[team]?.[2] ?? team
 export const short = (team: string) => clubs[team]?.[1] ?? team.slice(0, 3).toUpperCase()
-export const teamFor = (id: string) => Object.keys(clubs).find((k) => String(clubs[k][0]) === id)
+export const teamFor = (id: string, league?: LeagueCode) =>
+  league === 'UCL'
+    ? clubs['ucl:' + id]
+      ? 'ucl:' + id
+      : undefined
+    : Object.keys(clubs).find((k) => String(clubs[k][0]) === id)
 export const pct = (x: number) => (x * 100).toFixed(1) + '%'

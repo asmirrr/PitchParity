@@ -9,6 +9,7 @@ import german from './bundesliga.json'
 import spanish from './laliga.json'
 import italian from './seriea.json'
 import french from './ligue1.json'
+import champions from './champions.json'
 import { leagues, type LeagueCode } from './teams'
 import './style.css'
 
@@ -24,7 +25,14 @@ function LeagueApp({
   league: LeagueCode
   setLeague: (league: LeagueCode) => void
 }) {
-  const selectedSnapshot = { E0: snapshot, D1: german, SP1: spanish, I1: italian, F1: french }[league]
+  const selectedSnapshot = {
+    E0: snapshot,
+    D1: german,
+    SP1: spanish,
+    I1: italian,
+    F1: french,
+    UCL: champions,
+  }[league]
   const [history, setHistory] = useState(selectedSnapshot)
   const [feed, setFeed] = useState<Feed>({ games: [], updated: 0 })
   const [tab, setTab] = useState(location.hash === '#backtest')
@@ -138,7 +146,7 @@ function LeagueApp({
             closeFixtures={() => open('')}
           />
         </div>
-        {tab && <Backtest history={history} />}
+        {tab && <Backtest history={history} league={league} />}
       </main>
       <footer className="wrap">
         <span>PitchParity</span>
@@ -156,10 +164,11 @@ function LeagueApp({
           </p>
           <h3>How predictions work</h3>
           <p>
-            Poisson regression estimates two scoring rates from the prior 730 days of goals and shots on
-            target. Each goal rate combines a home or away intercept, the scoring team’s attack and the
-            opponent’s defense. Older matches lose half their weight each year. Teams without history
-            start at neutral strength.
+            Poisson regression estimates two scoring rates from the prior 730 days of goals and, where
+            available, shots on target. Champions League data contains goals only. Each goal rate
+            combines a home or away intercept, the scoring team’s attack and the opponent’s defense.
+            Older matches lose half their weight each year. Teams without history start at neutral
+            strength.
           </p>
           <p>
             Rates scale with the time left in 90 minutes. We add independent Poisson goal counts to the
