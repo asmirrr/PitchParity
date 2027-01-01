@@ -1,6 +1,6 @@
 # PitchParity
 
-Premier League, Bundesliga and La Liga match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
+Premier League, Bundesliga, La Liga, Serie A and Ligue 1 match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ The comparison above refers to the previous goals-only model. Subsequent experim
 
 ## Data
 
-- Historical scores and shots on target come from Football-Data.co.uk, E0, D1 and SP1 files. Only teams, dates, scores and shots on target are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. The 2024/25 Bundesliga snapshot excludes one awarded match without a halftime score. Run `npm run refresh` to rebuild all snapshots.
+- Historical scores and shots on target come from Football-Data.co.uk, E0, D1, SP1, I1 and F1 files. Only teams, dates, scores and shots on target are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. The 2024/25 Bundesliga snapshot excludes one awarded match without a halftime score. Run `npm run refresh` to rebuild all snapshots.
 - The latest season (2026/27) is requested at startup with a six-hour server cache. If unavailable, the snapshot remains usable. The displayed data date reflects the last included result.
 - Live fixtures come from ESPN’s public scoreboard. Club crests are loaded from ESPN and belong to their respective owners. The unofficial feed can change. The club lists reflect the 2026/27 season. To roll forward a season, update the year selection, results fetcher, current clubs and feed IDs.
 - The stadium backdrop was generated for PitchParity. Fonts are bundled through Fontsource.

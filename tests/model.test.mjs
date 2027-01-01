@@ -4,6 +4,8 @@ import { backtest, fit, forecast, tally, measure, simulateGoals } from '../src/m
 import games from '../src/results.json' with { type: 'json' }
 import bundesliga from '../src/bundesliga.json' with { type: 'json' }
 import laliga from '../src/laliga.json' with { type: 'json' }
+import seriea from '../src/seriea.json' with { type: 'json' }
+import ligue1 from '../src/ligue1.json' with { type: 'json' }
 import fixtureHandler, { fixtures } from '../api/fixtures.js'
 import { clubs, leagues, teamFor } from '../src/teams.ts'
 
@@ -19,6 +21,8 @@ test('new leagues have distinct mapped clubs and sufficient historical data', ()
   for (const [code, rows, count] of [
     ['D1', bundesliga, 18],
     ['SP1', laliga, 20],
+    ['I1', seriea, 20],
+    ['F1', ligue1, 18],
   ]) {
     const current = rows.filter((m) => m.year === 2026)
     const names = new Set(current.flatMap((m) => [m.home, m.away]))
@@ -27,7 +31,7 @@ test('new leagues have distinct mapped clubs and sufficient historical data', ()
     for (const team of names) assert.equal(teamFor(String(clubs[team][0])), team)
     assert.ok(rows.filter((m) => m.year < 2026).length > 1500)
     const matches = backtest(rows, 2025, 0, 730)
-    assert.equal(matches.length, code === 'D1' ? 306 : 380)
+    assert.equal(matches.length, code === 'D1' || code === 'F1' ? 306 : 380)
     assert.ok(matches.every((m) => m.p.every(Number.isFinite)))
   }
 })
@@ -48,6 +52,13 @@ test('fixtures route selects the requested league and rejects unknown codes', as
     await fixtureHandler({ url: '/api/fixtures?league=D1' }, response)
     assert.match(url, /soccer\/ger\.1\/scoreboard/)
     assert.deepEqual(JSON.parse(response.body).games, [])
+    for (const [code, espn] of [
+      ['I1', 'ita.1'],
+      ['F1', 'fra.1'],
+    ]) {
+      await fixtureHandler({ url: '/api/fixtures?league=' + code }, response)
+      assert.ok(url.includes('/soccer/' + espn + '/scoreboard'))
+    }
     const invalid = {
       end(body) {
         this.body = body

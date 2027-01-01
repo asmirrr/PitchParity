@@ -7,6 +7,8 @@ import { Dialog } from './shared'
 import snapshot from './results.json'
 import german from './bundesliga.json'
 import spanish from './laliga.json'
+import italian from './seriea.json'
+import french from './ligue1.json'
 import { leagues, type LeagueCode } from './teams'
 import './style.css'
 
@@ -22,7 +24,7 @@ function LeagueApp({
   league: LeagueCode
   setLeague: (league: LeagueCode) => void
 }) {
-  const selectedSnapshot = league === 'D1' ? german : league === 'SP1' ? spanish : snapshot
+  const selectedSnapshot = { E0: snapshot, D1: german, SP1: spanish, I1: italian, F1: french }[league]
   const [history, setHistory] = useState(selectedSnapshot)
   const [feed, setFeed] = useState<Feed>({ games: [], updated: 0 })
   const [tab, setTab] = useState(location.hash === '#backtest')

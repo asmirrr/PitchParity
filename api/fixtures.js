@@ -39,7 +39,7 @@ export function fixtures(data) {
 export default async function handler(req, res) {
   try {
     const code = new URL(req.url, 'http://localhost').searchParams.get('league') || 'E0'
-    const leagues = { E0: 'eng.1', D1: 'ger.1', SP1: 'esp.1' }
+    const leagues = { E0: 'eng.1', D1: 'ger.1', SP1: 'esp.1', I1: 'ita.1', F1: 'fra.1' }
     if (!Object.hasOwn(leagues, code)) {
       res.statusCode = 400
       return res.end('{}')
