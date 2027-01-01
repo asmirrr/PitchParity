@@ -71,6 +71,14 @@ test('Brier score uses all three outcomes, log loss uses the observed one', () =
   assert.equal(result.loss, Math.log(2))
   assert.equal(result.hit, 1)
 })
+
+test('backtest compares the updated model with the original on the same match', () => {
+  const row = backtest(games, 2025, 45, 730)[0]
+  const score = [row.hh, row.ha]
+  const original = fit(games, row.date, 730, 5)
+  assert.deepEqual(row.baseline, forecast(original.rates(row.home, row.away), score, 45).p)
+  assert.notDeepEqual(row.p, row.baseline)
+})
 test('feed maps score and goals by side, caps stoppage time, and only returns match fields', () => {
   const event = {
     id: '123',

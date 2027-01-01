@@ -15,7 +15,7 @@ export const day = (date: string) => Date.parse(date.slice(0, 10)) / 86400000
 
 // Penalized Poisson log link. Update both intercepts exactly, then each
 // disjoint block of team coefficients with diagonal Newton steps.
-export function fit(history: Match[], before: string, windowDays = 730) {
+export function fit(history: Match[], before: string, windowDays = 730, penalty = 2) {
   const cutoff = day(before)
   const teams = new Map<string, number>()
   function index(team: string) {
@@ -43,7 +43,6 @@ export function fit(history: Match[], before: string, windowDays = 730) {
     defense = new Float64Array(n)
   const residual = new Float64Array(n),
     expected = new Float64Array(n)
-  const penalty = 5
   let home = 0,
     away = 0
   for (let step = 0; step < 60; step++) {
@@ -137,17 +136,19 @@ export function measure(p: Triple, target: number) {
 
 export function backtest(history: Match[], year: number, minute: 0 | 45, windowDays: number) {
   let date = '',
-    model: ReturnType<typeof fit> | undefined
+    model: ReturnType<typeof fit> | undefined,
+    previous: ReturnType<typeof fit> | undefined
   return history
     .filter((m) => m.year === year)
     .map((m) => {
       if (!model || date !== m.date) {
         date = m.date
         model = fit(history, date, windowDays)
+        previous = fit(history, date, windowDays, 5)
       }
       const score: Pair = minute ? [m.hh, m.ha] : [0, 0]
       const p = forecast(model.rates(m.home, m.away), score, minute).p
-      const baseline = forecast(model.base, score, minute).p
+      const baseline = forecast(previous!.rates(m.home, m.away), score, minute).p
       const target = m.h > m.a ? 0 : m.h === m.a ? 1 : 2
       return {
         ...m,

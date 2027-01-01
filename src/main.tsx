@@ -128,8 +128,8 @@ function App() {
           <h3>Testing forecasts</h3>
           <p>
             Each match day gets a fresh fit from earlier dates only. Halftime mode starts at the recorded
-            halftime score. The baseline uses the same time, score and training window with league-wide
-            home and away scoring rates. Better results appear in green.
+            halftime score. The original model uses the same time, score and training window, with stronger
+            regularization. Better results appear in green.
           </p>
           <h3>Limitations and data</h3>
           <p>

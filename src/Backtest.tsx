@@ -107,7 +107,7 @@ export function Backtest({ history }: { history: Match[] }) {
         </label>
       </section>
       <p>
-        Testing <b>{rows.length} matches</b> against a league-average forecast. Both models use only
+        Testing <b>{rows.length} matches</b> against the original PitchParity model. Both models use only
         results before each match day.
       </p>
       <div className="metrics">
@@ -130,7 +130,7 @@ export function Backtest({ history }: { history: Match[] }) {
                 />
               </h3>
               <b className={(i ? value < base : value > base) ? 'c0' : ''}>{fmt(value)}</b>
-              <span>Baseline {fmt(base)}</span>
+              <span>Original {fmt(base)}</span>
             </section>
           )
         })}

@@ -26,13 +26,13 @@ log λ_home = β_home + attack_i + defense_j
 log λ_away = β_away + attack_j + defense_i
 ```
 
-Positive defense coefficients indicate more goals conceded. The fit maximizes weighted Poisson log likelihood with a ridge penalty of 5/2 times the sum of squared team coefficients. Match weights halve every 365 days. The default training window is 730 days. Unseen teams get zero team coefficients. The remaining mean is λ × (90 − minute) / 90 for each side. The model enumerates the joint goal distribution, adds the current score and sums probabilities by result.
+Positive defense coefficients indicate more goals conceded. The fit maximizes weighted Poisson log likelihood with a ridge penalty of 2/2 times the sum of squared team coefficients. Match weights halve every 365 days. The default training window is 730 days. Unseen teams get zero team coefficients. The remaining mean is λ × (90 − minute) / 90 for each side. The model enumerates the joint goal distribution, adds the current score and sums probabilities by result.
 
 This assumes constant scoring rates and independent goals. No extra time, lineups, red cards or tactical adjustments. The live clock is capped at 89 minutes in second-half stoppage time until the final result arrives. If goal timestamps are missing or inconsistent, only the current prediction is shown.
 
 ## Backtest
 
-Choose season, forecast time, window and club. Changes recalculate the report automatically. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The baseline uses the same sample and weighting with separate home and away goal means and no team effects.
+Choose season, forecast time, window and club. Changes recalculate the report automatically. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The comparison is the original model, which uses the same data and settings with a ridge penalty of 5/2. The new penalty was selected using 2023/24 and 2024/25, with 2025/26 held out for evaluation. The 2026/27 sample is partial.
 
 Accuracy counts the most probable outcome. Brier score sums squared errors over three outcomes per match. Log loss uses natural logs. For both losses lower is better. Calibration groups all three forecasts per match into ten probability bands. CSV export includes all filtered matches, predictions, baseline probabilities and individual model losses.
 
