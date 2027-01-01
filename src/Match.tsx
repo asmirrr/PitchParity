@@ -12,7 +12,7 @@ import {
   ArrowLeftRight,
 } from 'lucide-react'
 import { fit, tally, simulateGoals, type Match, type Goal, type Pair } from './model'
-import { full, short, clubs, teamFor } from './teams'
+import { full, short, clubs, teamFor, leagues, type LeagueCode } from './teams'
 import { Analytics } from './Analytics'
 import { Dialog } from './shared'
 
@@ -56,9 +56,11 @@ function Crest({ team }: { team: string }) {
 function NewMatch({
   start,
   teams,
+  league,
 }: {
   start: (s: Simulation, automatic?: boolean) => void
   teams: string[]
+  league: LeagueCode
 }) {
   const [pair, update] = useState(teams)
   return (
@@ -68,7 +70,10 @@ function NewMatch({
         start({ teams: pair, minute: 0, goals: [] })
       }}
     >
-      <p>Choose two Premier League clubs. Start with manual controls or generate a simulated match.</p>
+      <p>
+        Choose two {leagues[league].name} clubs. Start with manual controls or generate a simulated
+        match.
+      </p>
       <div className="new-pair">
         {pair.map((team, i) => (
           <label key={i}>
@@ -78,7 +83,7 @@ function NewMatch({
               value={team}
               onChange={(e) => update(i ? [pair[0], e.target.value] : [e.target.value, pair[1]])}
             >
-              {Object.keys(clubs).map((t) => (
+              {leagues[league].teams.map((t) => (
                 <option key={t} value={t} disabled={t === pair[1 - i]}>
                   {full(t)}
                 </option>
@@ -114,6 +119,7 @@ function NewMatch({
 }
 
 export function MatchCenter({
+  league,
   history,
   feed,
   showFixtures,
@@ -121,6 +127,7 @@ export function MatchCenter({
   refresh,
   paused,
 }: {
+  league: LeagueCode
   paused: boolean
   history: Match[]
   feed: Feed
@@ -128,7 +135,9 @@ export function MatchCenter({
   closeFixtures: () => void
   refresh: () => void
 }) {
-  const [sim, setSim] = useState(demo)
+  const [sim, setSim] = useState<Simulation>(
+    league === 'E0' ? demo : { teams: leagues[league].featured, minute: 0, goals: [] },
+  )
   const [selected, select] = useState<Game>()
   const [modal, setModal] = useState<'new' | 'home' | 'away'>()
   const [playing, play] = useState(false)
@@ -245,7 +254,7 @@ export function MatchCenter({
       <section className="stadium">
         <div className="field">
           <div className="league">
-            <Trophy size={15} /> Premier League
+            <Trophy size={15} /> {leagues[league].name}
           </div>
           <div className="matchup">
             {team(0)}
@@ -362,10 +371,10 @@ export function MatchCenter({
           close={() => setModal(undefined)}
         >
           {modal === 'new' ? (
-            <NewMatch start={start} teams={teams} />
+            <NewMatch start={start} teams={teams} league={league} />
           ) : (
             <div className="choices">
-              {Object.keys(clubs)
+              {leagues[league].teams
                 .filter((t) => t !== teams[1 - side])
                 .map((t) => (
                   <button
@@ -382,7 +391,7 @@ export function MatchCenter({
         </Dialog>
       )}
       {showFixtures && (
-        <Dialog title="Premier League fixtures" close={closeFixtures}>
+        <Dialog title={leagues[league].name + ' fixtures'} close={closeFixtures}>
           <div className="feed-info">
             <span>
               {feed.failed

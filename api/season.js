@@ -1,8 +1,13 @@
 import { seasonResults } from '../lib/results.js'
 
-export default async function handler(_req, res) {
+export default async function handler(req, res) {
   try {
-    const rows = await seasonResults(2026)
+    const code = new URL(req.url, 'http://localhost').searchParams.get('league') || 'E0'
+    if (!['E0', 'D1', 'SP1'].includes(code)) {
+      res.statusCode = 400
+      return res.end('[]')
+    }
+    const rows = await seasonResults(2026, code)
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400')
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(rows))

@@ -5,23 +5,38 @@ import { MatchCenter, type Feed } from './Match'
 import { Backtest } from './Backtest'
 import { Dialog } from './shared'
 import snapshot from './results.json'
+import german from './bundesliga.json'
+import spanish from './laliga.json'
+import { leagues, type LeagueCode } from './teams'
 import './style.css'
 
 function App() {
-  const [history, setHistory] = useState(snapshot)
+  const [league, setLeague] = useState<LeagueCode>('E0')
+  return <LeagueApp key={league} league={league} setLeague={setLeague} />
+}
+
+function LeagueApp({
+  league,
+  setLeague,
+}: {
+  league: LeagueCode
+  setLeague: (league: LeagueCode) => void
+}) {
+  const selectedSnapshot = league === 'D1' ? german : league === 'SP1' ? spanish : snapshot
+  const [history, setHistory] = useState(selectedSnapshot)
   const [feed, setFeed] = useState<Feed>({ games: [], updated: 0 })
   const [tab, setTab] = useState(location.hash === '#backtest')
   const [overlay, open] = useState('')
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch('/api/fixtures', { signal: AbortSignal.timeout(12000) })
+      const res = await fetch('/api/fixtures?league=' + league, { signal: AbortSignal.timeout(12000) })
       const data = await res.json()
       if (!res.ok || !Array.isArray(data.games)) throw Error()
       setFeed(data)
     } catch {
       setFeed((old) => ({ ...old, failed: true }))
     }
-  }, [])
+  }, [league])
   useEffect(() => {
     function navigate() {
       setTab(location.hash === '#backtest')
@@ -33,18 +48,24 @@ function App() {
     const t = setInterval(() => {
       if (!document.hidden) refresh()
     }, 60000)
-    fetch('/api/season')
+    let cancelled = false
+    fetch('/api/season?league=' + league)
       .then((r) => r.json())
       .then((rows) => {
-        if (Array.isArray(rows) && rows.length >= snapshot.filter((r) => r.year === 2026).length)
-          setHistory([...snapshot.filter((r) => r.year < 2026), ...rows])
+        if (
+          !cancelled &&
+          Array.isArray(rows) &&
+          rows.length >= selectedSnapshot.filter((r) => r.year === 2026).length
+        )
+          setHistory([...selectedSnapshot.filter((r) => r.year < 2026), ...rows])
       })
       .catch(() => {})
     return () => {
       clearInterval(t)
+      cancelled = true
       window.removeEventListener('hashchange', navigate)
     }
-  }, [refresh])
+  }, [refresh, league, selectedSnapshot])
   useEffect(() => {
     document.title = 'PitchParity · ' + (tab ? 'Backtest' : 'Match center')
   }, [tab])
@@ -88,8 +109,25 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        <div className="league-selector">
+          <label>
+            League
+            <select
+              aria-label="League"
+              value={league}
+              onChange={(e) => setLeague(e.target.value as LeagueCode)}
+            >
+              {(Object.keys(leagues) as LeagueCode[]).map((code) => (
+                <option key={code} value={code}>
+                  {leagues[code].name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div hidden={tab}>
           <MatchCenter
+            league={league}
             paused={tab || !!overlay}
             history={history}
             feed={feed}
@@ -108,7 +146,7 @@ function App() {
         <Dialog title="Model guide" close={() => open('')}>
           <h3>Follow or simulate a match</h3>
           <p>
-            Open Fixtures for the ESPN Premier League scoreboard. Select a match to follow it with
+            Open Fixtures for the selected league's ESPN scoreboard. Select a match to follow it with
             minute-by-minute polling. Scores may lag. In a simulation, choose teams, drag the clock and
             add goals, or generate a random match from kickoff. Generated results are fictional
             estimates, not actual results. Rewinding keeps later goals. At 1×, a second advances one

@@ -2,8 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { backtest, fit, forecast, tally, measure, simulateGoals } from '../src/model.ts'
 import games from '../src/results.json' with { type: 'json' }
-import { fixtures } from '../api/fixtures.js'
-import { clubs } from '../src/teams.ts'
+import bundesliga from '../src/bundesliga.json' with { type: 'json' }
+import laliga from '../src/laliga.json' with { type: 'json' }
+import fixtureHandler, { fixtures } from '../api/fixtures.js'
+import { clubs, leagues, teamFor } from '../src/teams.ts'
 
 test('complete training seasons and current clubs', () => {
   for (let year = 2021; year <= 2025; year++) {
@@ -12,6 +14,50 @@ test('complete training seasons and current clubs', () => {
   }
   for (const g of games.filter((g) => g.year === 2026)) assert.ok(clubs[g.home] && clubs[g.away])
   assert.ok(games.every((g, i) => g.hh <= g.h && g.ha <= g.a && (!i || g.date >= games[i - 1].date)))
+})
+test('new leagues have distinct mapped clubs and sufficient historical data', () => {
+  for (const [code, rows, count] of [
+    ['D1', bundesliga, 18],
+    ['SP1', laliga, 20],
+  ]) {
+    const current = rows.filter((m) => m.year === 2026)
+    const names = new Set(current.flatMap((m) => [m.home, m.away]))
+    assert.equal(names.size, count)
+    assert.deepEqual([...names].sort(), [...leagues[code].teams].sort())
+    for (const team of names) assert.equal(teamFor(String(clubs[team][0])), team)
+    assert.ok(rows.filter((m) => m.year < 2026).length > 1500)
+    const matches = backtest(rows, 2025, 0, 730)
+    assert.equal(matches.length, code === 'D1' ? 306 : 380)
+    assert.ok(matches.every((m) => m.p.every(Number.isFinite)))
+  }
+})
+test('fixtures route selects the requested league and rejects unknown codes', async () => {
+  const original = globalThis.fetch
+  let url
+  globalThis.fetch = async (requested) => {
+    url = requested
+    return { ok: true, json: async () => ({ events: [] }) }
+  }
+  try {
+    const response = {
+      setHeader() {},
+      end(body) {
+        this.body = body
+      },
+    }
+    await fixtureHandler({ url: '/api/fixtures?league=D1' }, response)
+    assert.match(url, /soccer\/ger\.1\/scoreboard/)
+    assert.deepEqual(JSON.parse(response.body).games, [])
+    const invalid = {
+      end(body) {
+        this.body = body
+      },
+    }
+    await fixtureHandler({ url: '/api/fixtures?league=invalid' }, invalid)
+    assert.equal(invalid.statusCode, 400)
+  } finally {
+    globalThis.fetch = original
+  }
 })
 test('Poisson outcomes normalize, mirror and match a known score probability', () => {
   for (const minute of [0, 1, 45, 87, 89, 90]) {

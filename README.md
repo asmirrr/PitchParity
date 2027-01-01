@@ -1,6 +1,6 @@
 # PitchParity
 
-Premier League match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
+Premier League, Bundesliga and La Liga match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ Run `npm test` for model and feed checks, and `npm run build` to type-check and 
 
 ## Match center
 
-The opening Arsenal–Manchester City scenario is fictional. Open **Fixtures** to follow a Premier League match. The app polls the ESPN scoreboard every minute while visible. It can also show scheduled or completed fixtures. Updates may lag or be unavailable. In a simulation, choose clubs, set the minute and use **+** and **−** to record goals. **Generate simulated match** samples goals for both teams from the model's Poisson rates, then plays them through the match from kickoff. Generating again replaces the scenario. The generated result is fictional and random. Playback advances the clock and replays recorded goals. One second at 1× equals one match minute. Dotted lines show how the forecast changes if the score stays fixed.
+The opening Arsenal–Manchester City scenario is fictional. Use the league selector to choose a competition. Open **Fixtures** to follow a match in that competition. The app polls the ESPN scoreboard every minute while visible. It can also show scheduled or completed fixtures. Updates may lag or be unavailable. In a simulation, choose clubs, set the minute and use **+** and **−** to record goals. **Generate simulated match** samples goals for both teams from the model's Poisson rates, then plays them through the match from kickoff. Generating again replaces the scenario. The generated result is fictional and random. Playback advances the clock and replays recorded goals. One second at 1× equals one match minute. Dotted lines show how the forecast changes if the score stays fixed.
 
 ## Model
 
@@ -32,7 +32,7 @@ This assumes constant scoring rates and independent goals. No extra time, lineup
 
 ## Backtest
 
-Choose season, forecast time, window and club. Changes recalculate the report automatically. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The comparison uses the previous goals-only model with the same training window and penalty.
+Choose league, season, forecast time, window and club. Changes recalculate the report automatically. Each league has separate training and backtest data. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The comparison uses the previous goals-only model with the same training window and penalty. Model parameters were selected on English data and have not been tuned separately for the new leagues.
 
 Accuracy counts the most probable outcome. Brier score sums squared errors over three outcomes per match. Log loss uses natural logs. For both losses lower is better. Calibration groups all three forecasts per match into ten probability bands. CSV export includes all filtered matches, predictions, baseline probabilities and individual model losses.
 
@@ -44,7 +44,7 @@ The comparison above refers to the previous goals-only model. Subsequent experim
 
 ## Data
 
-- Historical scores and shots on target come from Football-Data.co.uk, English Premier League E0 files. Only teams, dates, scores and shots on target are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. Run `npm run refresh` to rebuild the snapshot.
+- Historical scores and shots on target come from Football-Data.co.uk, E0, D1 and SP1 files. Only teams, dates, scores and shots on target are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. The 2024/25 Bundesliga snapshot excludes one awarded match without a halftime score. Run `npm run refresh` to rebuild all snapshots.
 - The latest season (2026/27) is requested at startup with a six-hour server cache. If unavailable, the snapshot remains usable. The displayed data date reflects the last included result.
-- Live fixtures come from ESPN’s public scoreboard. Club crests are loaded from ESPN and belong to their respective owners. The unofficial feed can change. To roll forward a season, update the year selection, results fetcher, current clubs and feed IDs.
+- Live fixtures come from ESPN’s public scoreboard. Club crests are loaded from ESPN and belong to their respective owners. The unofficial feed can change. The club lists reflect the 2026/27 season. To roll forward a season, update the year selection, results fetcher, current clubs and feed IDs.
 - The stadium backdrop was generated for PitchParity. Fonts are bundled through Fontsource.

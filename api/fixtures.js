@@ -36,10 +36,16 @@ export function fixtures(data) {
       }
     })
 }
-export default async function handler(_req, res) {
+export default async function handler(req, res) {
   try {
+    const code = new URL(req.url, 'http://localhost').searchParams.get('league') || 'E0'
+    const leagues = { E0: 'eng.1', D1: 'ger.1', SP1: 'esp.1' }
+    if (!Object.hasOwn(leagues, code)) {
+      res.statusCode = 400
+      return res.end('{}')
+    }
     const response = await fetch(
-      'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard',
+      'https://site.api.espn.com/apis/site/v2/sports/soccer/' + leagues[code] + '/scoreboard',
       { signal: AbortSignal.timeout(7000) },
     )
     if (!response.ok) throw Error('Feed unavailable')

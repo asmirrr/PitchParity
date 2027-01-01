@@ -130,6 +130,20 @@ p b {
   width: min(1140px, 92%);
   margin: auto;
 }
+.league-selector {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 18px;
+}
+.league-selector label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.league-selector select {
+  width: auto;
+  min-width: 165px;
+}
 header {
   background: #101318;
   border-bottom: 1px solid #242830;
