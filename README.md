@@ -1,0 +1,44 @@
+# PitchParity
+
+Premier League match probabilities, a match simulator and a walk-forward backtest. Built with React, TypeScript, Vite and two small Vercel functions. No accounts or API keys required.
+
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Run `npm test` for model and feed checks, and `npm run build` to type-check and build the client. Vite serves the same API handlers during development and preview as Vercel uses in production. A static file server supports simulation and backtesting from the bundled snapshot but cannot serve the two API routes.
+
+## Match center
+
+The opening Arsenal–Manchester City scenario is fictional. Open **Fixtures** to follow a Premier League match. The app polls the ESPN scoreboard every minute while visible. It can also show scheduled or completed fixtures. Updates may lag or be unavailable. In a simulation, choose clubs, set the minute and use **+** and **−** to record goals. Playback advances the clock and replays recorded goals. One second at 1× equals one match minute. Dotted lines show how the forecast changes if the score stays fixed.
+
+## Model
+
+For home club i and away club j, the two independent Poisson rates are
+
+```text
+log λ_home = β_home + attack_i + defense_j
+log λ_away = β_away + attack_j + defense_i
+```
+
+Positive defense coefficients indicate more goals conceded. The fit maximizes weighted Poisson log likelihood with a ridge penalty of 5/2 times the sum of squared team coefficients. Match weights halve every 365 days. The default training window is 730 days. Unseen teams get zero team coefficients. The remaining mean is λ × (90 − minute) / 90 for each side. The model enumerates the joint goal distribution, adds the current score and sums probabilities by result.
+
+This assumes constant scoring rates and independent goals. No extra time, lineups, red cards or tactical adjustments. The live clock is capped at 89 minutes in second-half stoppage time until the final result arrives. If goal timestamps are missing or inconsistent, only the current prediction is shown.
+
+## Backtest
+
+Choose season, forecast time, window and club. Changes recalculate the report automatically. The fit uses only earlier calendar dates, excluding all matches on the forecast day. Halftime predictions use the recorded halftime score. Filtering a club changes which forecasts are evaluated and keeps league-wide training. The baseline uses the same sample and weighting with separate home and away goal means and no team effects.
+
+Accuracy counts the most probable outcome. Brier score sums squared errors over three outcomes per match. Log loss uses natural logs. For both losses lower is better. Calibration groups all three forecasts per match into ten probability bands. CSV export includes all filtered matches, predictions, baseline probabilities and individual model losses.
+
+## Data
+
+- Historical scores come from Football-Data.co.uk, English Premier League E0 files. Only teams, dates and halftime and final scores are retained. The bundled snapshot starts in 2021/22. The first two seasons supply training history. Run `npm run refresh` to rebuild the snapshot.
+- The latest season (2026/27) is requested at startup with a six-hour server cache. If unavailable, the snapshot remains usable. The displayed data date reflects the last included result.
+- Live fixtures come from ESPN’s public scoreboard. Club crests are loaded from ESPN and belong to their respective owners. The unofficial feed can change. To roll forward a season, update the year selection, results fetcher, current clubs and feed IDs.
+- The stadium backdrop was generated for PitchParity. Fonts are bundled through Fontsource.

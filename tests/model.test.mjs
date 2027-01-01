@@ -1,0 +1,96 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { backtest, fit, forecast, tally, measure } from '../src/model.ts'
+import games from '../src/results.json' with { type: 'json' }
+import { fixtures } from '../api/fixtures.js'
+import { clubs } from '../src/teams.ts'
+
+test('complete training seasons and current clubs', () => {
+  for (let year = 2021; year <= 2025; year++) {
+    const yearRows = games.filter((g) => g.year === year)
+    assert.equal(new Set(yearRows.map((g) => g.home + '-' + g.away)).size, 380)
+  }
+  for (const g of games.filter((g) => g.year === 2026)) assert.ok(clubs[g.home] && clubs[g.away])
+  assert.ok(games.every((g, i) => g.hh <= g.h && g.ha <= g.a && (!i || g.date >= games[i - 1].date)))
+})
+test('Poisson outcomes normalize, mirror and match a known score probability', () => {
+  for (const minute of [0, 1, 45, 87, 89, 90]) {
+    const { p, scores } = forecast([1.2, 1.2], [1, 1], minute, true)
+    assert.ok(Math.abs(p[0] - p[2]) < 1e-10)
+    assert.ok(Math.abs(p[0] + p[1] + p[2] - 1) < 1e-12)
+    assert.ok(scores.every((s) => s.h >= 1 && s.a >= 1))
+  }
+  assert.ok(Math.abs(forecast([1, 0], [0, 0], 0).p[1] - Math.exp(-1)) < 1e-10)
+  assert.deepEqual(forecast([1.5, 2], [1, 2], 90).p, [0, 0, 1])
+  assert.deepEqual(forecast([2, 2], [1, 1], 90).p, [0, 1, 0])
+})
+test('timeline excludes future goals', () => {
+  const goals = [
+    { at: 45, side: 1 },
+    { at: 2, side: 0 },
+  ]
+  assert.deepEqual(tally(goals, 44), [1, 0])
+  assert.deepEqual(tally(goals, 45), [1, 1])
+})
+test('Poisson fit learns team strength, shrinks unfamiliar clubs and respects dates', () => {
+  const history = Array.from({ length: 30 }, (_, i) => ({
+    home: i % 2 ? 'A' : 'B',
+    away: i % 2 ? 'B' : 'A',
+    date: '2026-03-01',
+    h: i % 2 ? 3 : 1,
+    a: i % 2 ? 1 : 3,
+  }))
+  const model = fit(history, '2026-03-02')
+  assert.ok(model.rates('A', 'B')[0] > model.rates('B', 'A')[0])
+  assert.ok(model.rates('C', 'D').every(Number.isFinite))
+  assert.throws(() => fit(history, '2026-03-01'))
+  assert.throws(() => fit(history, '2026-04-01', 10))
+})
+test('later and same-day outcomes cannot change predictions, halftime only uses known score', () => {
+  const rows = games.filter((g) => g.year < 2025 || g.date <= '2025-08-18')
+  const date = rows.at(-1).date
+  const changed = rows.map((m) => (m.date === date ? { ...m, h: 10, a: 10 } : m))
+  for (const minute of [0, 45]) {
+    const first = backtest(rows, 2025, minute, 730)
+    const other = backtest(changed, 2025, minute, 730)
+    assert.deepEqual(
+      first.map((r) => r.p),
+      other.map((r) => r.p),
+    )
+    assert.deepEqual(
+      first.map((r) => r.baseline),
+      other.map((r) => r.baseline),
+    )
+  }
+  const halftime = rows.map((m) => (m.date === date ? { ...m, hh: 5, ha: 0 } : m))
+  assert.notDeepEqual(backtest(rows, 2025, 45, 730).at(-1).p, backtest(halftime, 2025, 45, 730).at(-1).p)
+})
+test('Brier score uses all three outcomes, log loss uses the observed one', () => {
+  const result = measure([0.5, 0.25, 0.25], 0)
+  assert.equal(result.brier, 0.375)
+  assert.equal(result.loss, Math.log(2))
+  assert.equal(result.hit, 1)
+})
+test('feed maps score and goals by side, caps stoppage time, and only returns match fields', () => {
+  const event = {
+    id: '123',
+    date: '2026-12-22',
+    status: { clock: 5400, period: 2, type: { state: 'in' } },
+    competitions: [
+      {
+        competitors: [
+          { id: '382', homeAway: 'away', score: '1' },
+          { id: '359', homeAway: 'home', score: '0' },
+        ],
+        details: [{ team: { id: '382' }, clock: { value: 2700 }, scoringPlay: true }],
+        extra: 'discard',
+      },
+    ],
+  }
+  const [game] = fixtures({ events: [event] })
+  assert.deepEqual([game.h, game.a, game.minute], [0, 1, 89])
+  assert.deepEqual(game.goals, [{ at: 45, side: 1 }])
+  assert.equal(game.extra, undefined)
+  event.status.type.completed = true
+  assert.equal(fixtures({ events: [event] })[0].minute, 90)
+})

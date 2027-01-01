@@ -1,0 +1,39 @@
+{
+  "name": "pitchparity",
+  "version": "1.0.0",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "refresh": "node scripts/refresh.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asmirrr/PitchParity.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/asmirrr/PitchParity/issues"
+  },
+  "homepage": "https://github.com/asmirrr/PitchParity#readme",
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
