@@ -7,6 +7,8 @@ export type Match = {
   a: number
   hh: number
   ha: number
+  hst?: number
+  ast?: number
 }
 export type Pair = [number, number]
 export type Triple = [number, number, number]
@@ -15,8 +17,12 @@ export const day = (date: string) => Date.parse(date.slice(0, 10)) / 86400000
 
 // Penalized Poisson log link. Update both intercepts exactly, then each
 // disjoint block of team coefficients with diagonal Newton steps.
-export function fit(history: Match[], before: string, windowDays = 730, penalty = 2) {
+export function fit(history: Match[], before: string, windowDays = 730, penalty = 2, useShots = true) {
   const cutoff = day(before)
+  const eligible = history.filter((m) => cutoff - day(m.date) > 0 && cutoff - day(m.date) <= windowDays)
+  const withShots = eligible.filter((m) => m.hst != null && m.ast != null)
+  const shotCount = withShots.reduce((sum, m) => sum + m.hst! + m.ast!, 0)
+  const conversion = shotCount ? withShots.reduce((sum, m) => sum + m.h + m.a, 0) / shotCount : 0
   const teams = new Map<string, number>()
   function index(team: string) {
     if (!teams.has(team)) teams.set(team, teams.size)
@@ -26,14 +32,17 @@ export function fit(history: Match[], before: string, windowDays = 730, penalty 
   let weights = 0,
     count = 0
   const rows = []
-  for (const m of history) {
+  for (const m of eligible) {
     const age = cutoff - day(m.date)
     if (age <= 0 || age > windowDays) continue
     const w = 2 ** (-age / 365)
     weights += w
-    total[0] += m.h * w
-    total[1] += m.a * w
-    rows.push({ i: index(m.home), j: index(m.away), w, h: m.h, a: m.a })
+    const valid = useShots && shotCount > 0 && m.hst != null && m.ast != null
+    const h = valid ? 0.5 * (m.h + conversion * m.hst!) : m.h
+    const a = valid ? 0.5 * (m.a + conversion * m.ast!) : m.a
+    total[0] += h * w
+    total[1] += a * w
+    rows.push({ i: index(m.home), j: index(m.away), w, h, a })
     count++
   }
   if (!count) throw Error('Missing training history')
@@ -144,7 +153,7 @@ export function backtest(history: Match[], year: number, minute: 0 | 45, windowD
       if (!model || date !== m.date) {
         date = m.date
         model = fit(history, date, windowDays)
-        previous = fit(history, date, windowDays, 5)
+        previous = fit(history, date, windowDays, 2, false)
       }
       const score: Pair = minute ? [m.hh, m.ha] : [0, 0]
       const p = forecast(model.rates(m.home, m.away), score, minute).p

@@ -115,10 +115,10 @@ function App() {
           </p>
           <h3>How predictions work</h3>
           <p>
-            Poisson regression estimates two scoring rates from the prior 730 days. Each goal rate
-            combines a home or away intercept, the scoring team’s attack and the opponent’s defense.
-            Older matches lose half their weight each year. Teams without history start at neutral
-            strength.
+            Poisson regression estimates two scoring rates from the prior 730 days of goals and shots on
+            target. Each goal rate combines a home or away intercept, the scoring team’s attack and the
+            opponent’s defense. Older matches lose half their weight each year. Teams without history
+            start at neutral strength.
           </p>
           <p>
             Rates scale with the time left in 90 minutes. We add independent Poisson goal counts to the
@@ -128,8 +128,8 @@ function App() {
           <h3>Testing forecasts</h3>
           <p>
             Each match day gets a fresh fit from earlier dates only. Halftime mode starts at the recorded
-            halftime score. The original model uses the same time, score and training window, with stronger
-            regularization. Better results appear in green.
+            halftime score. The previous model uses goals alone with the same time, score and training
+            window. Better results appear in green.
           </p>
           <h3>Limitations and data</h3>
           <p>

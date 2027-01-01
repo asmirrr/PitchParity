@@ -72,12 +72,25 @@ test('Brier score uses all three outcomes, log loss uses the observed one', () =
   assert.equal(result.hit, 1)
 })
 
-test('backtest compares the updated model with the original on the same match', () => {
+test('backtest compares the updated model with the previous goals-only model', () => {
   const row = backtest(games, 2025, 45, 730)[0]
   const score = [row.hh, row.ha]
-  const original = fit(games, row.date, 730, 5)
+  const original = fit(games, row.date, 730, 2, false)
   assert.deepEqual(row.baseline, forecast(original.rates(row.home, row.away), score, 45).p)
   assert.notDeepEqual(row.p, row.baseline)
+})
+test('shots use earlier dates only and missing statistics fall back to goals', () => {
+  const before = '2025-08-16'
+  const altered = games.map((m) => (m.date >= before ? { ...m, hst: 500, ast: 0 } : m))
+  assert.deepEqual(
+    fit(games, before).rates('Arsenal', 'Chelsea'),
+    fit(altered, before).rates('Arsenal', 'Chelsea'),
+  )
+  const noShots = games.map(({ hst, ast, ...m }) => m)
+  assert.deepEqual(
+    fit(noShots, before).rates('Arsenal', 'Chelsea'),
+    fit(noShots, before, 730, 2, false).rates('Arsenal', 'Chelsea'),
+  )
 })
 test('feed maps score and goals by side, caps stoppage time, and only returns match fields', () => {
   const event = {

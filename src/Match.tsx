@@ -322,6 +322,9 @@ export function MatchCenter({
           </div>
         )}
       </section>
+      {!game && (
+        <p className="simulation-help">Use + and − to add or remove goals. Play advances the clock.</p>
+      )}
       <Analytics {...{ teams, rates, goals, minute, score, tracked }} />
       <div className="source">
         Poisson regression · {model.count} training matches · Results through{' '}

@@ -8,8 +8,8 @@ for (const year of [2023, 2024, 2025, 2026]) {
   for (const match of games.filter((m) => m.year === year)) {
     if (date !== match.date) {
       date = match.date
-      long = fit(games, date, 730, 2)
-      recent = fit(games, date, 180, 2)
+      long = fit(games, date, 730, 2, false)
+      recent = fit(games, date, 180, 2, false)
     }
     rows.push({ year, match, long: long.rates(match.home, match.away), recent: recent.rates(match.home, match.away) })
   }

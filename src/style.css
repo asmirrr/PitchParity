@@ -489,6 +489,11 @@ nav .selected {
   border-color: transparent;
   color: var(--muted);
 }
+.simulation-help {
+  margin: 12px 0 -5px;
+  text-align: center;
+  font-size: 12px;
+}
 .analytics {
   display: grid;
   grid-template-columns: 1.66fr 1fr;
